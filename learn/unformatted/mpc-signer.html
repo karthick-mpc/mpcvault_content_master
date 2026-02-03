@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPC Signers: Programmatic Transaction Signing Guide | MPCVault</title>
+    <meta name="description" content="Guide to MPC signers for programmatic transaction signing. Learn about API-based signing, automation, integration patterns, and secure signing infrastructure.">
+    <meta name="keywords" content="mpc signer, programmatic signing, transaction api, automated signing, signing infrastructure">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://mpcvault.com/mpc-signer">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="MPC Signers: Programmatic Transaction Signing Guide | MPCVault">
+    <meta property="og:description" content="Guide to MPC signers for programmatic transaction signing. Learn about API-based signing, automation, integration patterns, and secure signing infrastructure.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "Article", "headline": "MPC Signers: Programmatic Transaction Signing Guide | MPCVault", "description": "Guide to MPC signers for programmatic transaction signing. Learn about API-based signing, automation, integration patterns, and secure signing infrastructure.", "publisher": {"@type": "Organization", "name": "MPCVault"}}
+    </script>
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{
+          "@type": "Question",
+          "name": "Does programmatic signing reduce security?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Not inherently—programmatic signing can be as secure as manual signing if properly implemented. Key shares remain distributed. Policies enforce controls. The difference is in the interface, not the underlying security model."}
+        },{
+          "@type": "Question",
+          "name": "What happens if the signer is unavailable?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Requests fail until the signer recovers. High-availability deployment—redundant infrastructure, failover mechanisms—minimizes downtime. Applications should handle signing failures gracefully."}
+        },{
+          "@type": "Question",
+          "name": "Can signers be rate-limited independently?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Yes, and they should be. Different applications or use cases can have different limits. A trading system might have higher limits than an administrative interface. Granular limits contain the impact of any single compromise."}
+        },{
+          "@type": "Question",
+          "name": "How do signers handle blockchain network issues?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Signers typically produce signatures independent of blockchain state—they sign transactions, not broadcast them. Broadcasting and handling network issues is usually the calling application's responsibility."}
+        },{
+          "@type": "Question",
+          "name": "What's the latency of programmatic signing?",
+          "acceptedAnswer": {"@type": "Answer", "text": "This varies by implementation. MPC protocols require communication between parties, adding latency versus single-key signing. Modern implementations achieve sub-second signing for most configurations, sufficient for most use cases."}
+        }]}
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.7; color: #1a1a2e; background: #fff; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%); color: white; padding: 60px 0; }
+        .header .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+        .category-badge { display: inline-block; background: rgba(79, 70, 229, 0.2); color: #a5b4fc; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+        .header h1 { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+        .header .subtitle { font-size: 18px; opacity: 0.85; max-width: 600px; }
+
+        /* Article Layout */
+        .article-container { max-width: 800px; margin: 0 auto; padding: 48px 24px; }
+
+        /* Table of Contents */
+        .toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px 32px; margin-bottom: 48px; }
+        .toc h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 16px; }
+        .toc ul { list-style: none; }
+        .toc li { margin-bottom: 8px; }
+        .toc a { color: #4f46e5; text-decoration: none; font-size: 15px; }
+        .toc a:hover { text-decoration: underline; }
+
+        /* Content */
+        .content h2 { font-size: 28px; font-weight: 700; color: #1a1a2e; margin: 48px 0 20px; padding-top: 24px; border-top: 1px solid #e2e8f0; }
+        .content h2:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+        .content h3 { font-size: 20px; font-weight: 600; color: #334155; margin: 32px 0 16px; }
+        .content p { font-size: 17px; color: #475569; margin-bottom: 20px; }
+        .content ul, .content ol { margin: 20px 0 20px 24px; color: #475569; }
+        .content li { margin-bottom: 12px; font-size: 17px; }
+        .content strong { color: #1a1a2e; }
+
+        /* Callout Box - Subtle MPCVault mention */
+        .callout { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-left: 4px solid #4f46e5; padding: 24px; margin: 40px 0; border-radius: 0 8px 8px 0; }
+        .callout-header { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 12px; }
+        .callout-title { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 8px; }
+        .callout p { font-size: 15px; color: #64748b; margin: 0; }
+        .callout-metrics { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+        .callout-metric { font-size: 13px; color: #64748b; }
+        .callout-metric strong { color: #4f46e5; font-size: 15px; }
+        .callout a { color: #4f46e5; text-decoration: none; font-weight: 500; }
+        .callout a:hover { text-decoration: underline; }
+
+        /* FAQ Section */
+        .faq-section { margin-top: 64px; padding-top: 48px; border-top: 1px solid #e2e8f0; }
+        .faq-section > h2 { font-size: 28px; margin-bottom: 32px; border: none; padding: 0; }
+        .faq-item { margin-bottom: 32px; }
+        .faq-item h3 { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 12px; }
+        .faq-item p { font-size: 16px; color: #64748b; margin: 0; }
+
+        /* Footer */
+        footer { background: #0f0f1a; color: rgba(255,255,255,0.6); padding: 40px 0; text-align: center; margin-top: 80px; }
+        footer a { color: #a5b4fc; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <span class="category-badge">Educational Guide</span>
+            <h1>MPC Signers: Programmatic Transaction Signing Guide</h1>
+            <p class="subtitle">Guide to MPC signers for programmatic transaction signing. Learn about API-based signing, automation, integration patterns, and secure signing infrastructure.</p>
+        </div>
+    </header>
+
+    <article class="article-container">
+        <nav class="toc">
+            <h2>In This Article</h2>
+            <ul>
+                <li><a href="#signer-concepts">MPC Signer Concepts</a></li>
+<li><a href="#programmatic-signing">Programmatic Signing</a></li>
+<li><a href="#integration-patterns">Integration Patterns</a></li>
+<li><a href="#security-considerations">Security Considerations</a></li>
+<li><a href="#deployment-options">Deployment Options</a></li>
+<li><a href="#use-cases">Common Use Cases</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            
+        <h2 id="signer-concepts">MPC Signer Concepts</h2>
+        <p>An MPC signer is a component that holds key shares and participates in distributed signing protocols. In the context of wallet infrastructure, "signer" typically refers to the programmatic interface allowing applications to request and execute transaction signatures without manual intervention for each transaction.</p>
+
+        <p>MPC signers enable automation while maintaining distributed security. Rather than a single key that automation systems might access, signers participate in threshold protocols—they hold shares and contribute to signing, but cannot sign unilaterally.</p>
+
+        <p>This architecture separates concerns: business logic determines what should be signed, policy enforcement determines what's allowed, and the signer infrastructure handles the cryptographic signing. Each layer can be secured and audited independently.</p>
+
+        <h2 id="programmatic-signing">Programmatic Signing</h2>
+        <p>Programmatic signing enables automated workflows:</p>
+
+        <h3>API-Based Requests</h3>
+        <p>Applications submit signing requests through APIs—typically REST or gRPC interfaces. Requests specify what to sign (transaction details) and authentication proving the request is authorized.</p>
+
+        <h3>Policy Evaluation</h3>
+        <p>Before signing proceeds, requests are evaluated against policies. Policies might check transaction amounts, destinations, rate limits, time restrictions, or other criteria. Unauthorized requests are rejected without signing.</p>
+
+        <h3>Threshold Protocol Execution</h3>
+        <p>Authorized requests trigger the MPC signing protocol. The signer participates with its key share, coordinating with other share holders. The protocol completes only if enough parties participate and approve.</p>
+
+        <h3>Response Handling</h3>
+        <p>The signed transaction is returned to the requesting application, which can then broadcast it to the blockchain. Error conditions—policy rejections, unavailable parties, protocol failures—are reported for appropriate handling.</p>
+
+        <h2 id="integration-patterns">Integration Patterns</h2>
+        <p>Different integration patterns suit different use cases:</p>
+
+        <h3>Direct Integration</h3>
+        <p>Applications call signer APIs directly. This provides maximum control but requires implementing authentication, error handling, and retry logic in each application.</p>
+
+        <h3>Queue-Based Integration</h3>
+        <p>Signing requests are submitted to a message queue. Signer infrastructure processes queue items, providing decoupling, buffering, and reliable delivery. Results are returned through callbacks or polling.</p>
+
+        <h3>Webhook Callbacks</h3>
+        <p>Applications submit requests and provide callback URLs. When signing completes (or fails), the signer infrastructure calls the webhook with results. This supports asynchronous workflows without polling.</p>
+
+        <h3>SDK Integration</h3>
+        <p>SDKs wrap API complexity, providing language-native interfaces. SDKs handle authentication, serialization, error handling, and common patterns, simplifying integration.</p>
+
+        <h2 id="security-considerations">Security Considerations</h2>
+        <p>Programmatic signing introduces specific security concerns:</p>
+
+        <h3>Authentication</h3>
+        <p>Strong authentication prevents unauthorized signing requests. API keys, OAuth tokens, mutual TLS, or hardware-backed credentials authenticate calling applications. Credential management is critical—compromised credentials enable unauthorized signing.</p>
+
+        <h3>Authorization</h3>
+        <p>Beyond authentication, what is each credential authorized to do? Fine-grained authorization limits damage from credential compromise. A credential for small operational transactions shouldn't access treasury reserves.</p>
+
+        <h3>Rate Limiting</h3>
+        <p>Programmatic access enables high-volume requests. Rate limits prevent rapid asset drain even with valid credentials. Limits should be set based on legitimate operational needs plus margin.</p>
+
+        <h3>Audit Logging</h3>
+        <p>All signing requests—successful and failed—should be logged with detail supporting investigation. Who requested what, when, from where, and what happened? Logs detect abuse and support incident response.</p>
+
+        <h2 id="deployment-options">Deployment Options</h2>
+        <p>MPC signers can be deployed in various configurations:</p>
+
+        <h3>Cloud-Hosted</h3>
+        <p>Wallet providers host signer infrastructure in their cloud. Simplest for customers—no infrastructure to manage. Trust model means the provider operates signing infrastructure.</p>
+
+        <h3>Customer-Hosted</h3>
+        <p>Signer components run in customer infrastructure. Customer controls the environment but must manage security, availability, and operations. Key shares stay within customer control.</p>
+
+        <h3>Hybrid</h3>
+        <p>Some components hosted by the provider, others by the customer. For example, customer hosts their key share signer while the provider hosts coordination infrastructure. Balances control and convenience.</p>
+
+        <h3>Hardware-Secured</h3>
+        <p>Signers backed by hardware security modules (HSMs) or trusted execution environments (TEEs). Provides additional protection for key material at the cost of more complex deployment.</p>
+
+        <h2 id="use-cases">Common Use Cases</h2>
+        <p>Programmatic signing enables various automated workflows:</p>
+
+        <h3>Payment Automation</h3>
+        <p>Scheduled payments, payroll, and recurring transactions can be automated with appropriate policy controls. Humans define policies and approve exceptions; routine transactions process automatically.</p>
+
+        <h3>Trading Systems</h3>
+        <p>Algorithmic trading requires rapid signing. Trading systems submit transactions through signing APIs, with policies limiting per-trade and aggregate exposure.</p>
+
+        <h3>DeFi Operations</h3>
+        <p>Yield strategies, liquidity provision, and other DeFi activities benefit from automation. Complex multi-step transactions can be orchestrated programmatically.</p>
+
+        <h3>Blockchain Infrastructure</h3>
+        <p>Staking operations, validator management, and other infrastructure activities often require automated signing for operational efficiency.</p>
+    
+        </div>
+
+        <aside class="callout">
+            <div class="callout-header">Consider MPCVault</div>
+            <div class="callout-title">Looking for an MPC wallet solution?</div>
+            <p>MPCVault provides institutional-grade MPC security for teams managing digital assets. <a href="https://mpcvault.com">Learn more →</a></p>
+            <div class="callout-metrics">
+                <span class="callout-metric"><strong>$3.84B</strong> 7-day volume</span>
+                <span class="callout-metric"><strong>2,000+</strong> institutions</span>
+                <span class="callout-metric"><strong>$500B+</strong> secured</span>
+            </div>
+        </aside>
+
+        <section class="faq-section">
+            <h2>Frequently Asked Questions</h2>
+            
+            <div class="faq-item">
+                <h3>Does programmatic signing reduce security?</h3>
+                <p>Not inherently—programmatic signing can be as secure as manual signing if properly implemented. Key shares remain distributed. Policies enforce controls. The difference is in the interface, not the underlying security model.</p>
+            </div>
+            <div class="faq-item">
+                <h3>What happens if the signer is unavailable?</h3>
+                <p>Requests fail until the signer recovers. High-availability deployment—redundant infrastructure, failover mechanisms—minimizes downtime. Applications should handle signing failures gracefully.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can signers be rate-limited independently?</h3>
+                <p>Yes, and they should be. Different applications or use cases can have different limits. A trading system might have higher limits than an administrative interface. Granular limits contain the impact of any single compromise.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How do signers handle blockchain network issues?</h3>
+                <p>Signers typically produce signatures independent of blockchain state—they sign transactions, not broadcast them. Broadcasting and handling network issues is usually the calling application's responsibility.</p>
+            </div>
+            <div class="faq-item">
+                <h3>What's the latency of programmatic signing?</h3>
+                <p>This varies by implementation. MPC protocols require communication between parties, adding latency versus single-key signing. Modern implementations achieve sub-second signing for most configurations, sufficient for most use cases.</p>
+            </div>
+        </section>
+    </article>
+
+    <footer>
+        <p>© 2024 MPCVault · <a href="https://mpcvault.com">Home</a> · <a href="https://docs.mpcvault.com">Documentation</a></p>
+    </footer>
+</body>
+</html>

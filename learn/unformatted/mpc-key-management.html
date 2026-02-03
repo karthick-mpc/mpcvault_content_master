@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPC Key Management: Distributed Key Lifecycle Management | MPCVault</title>
+    <meta name="description" content="Complete guide to MPC key management. Learn about key generation, storage, refresh, backup, and recovery for distributed cryptographic keys.">
+    <meta name="keywords" content="mpc key management, key lifecycle, key backup, key recovery, distributed keys">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://mpcvault.com/mpc-key-management">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="MPC Key Management: Distributed Key Lifecycle Management | MPCVault">
+    <meta property="og:description" content="Complete guide to MPC key management. Learn about key generation, storage, refresh, backup, and recovery for distributed cryptographic keys.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "Article", "headline": "MPC Key Management: Distributed Key Lifecycle Management | MPCVault", "description": "Complete guide to MPC key management. Learn about key generation, storage, refresh, backup, and recovery for distributed cryptographic keys.", "publisher": {"@type": "Organization", "name": "MPCVault"}}
+    </script>
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{
+          "@type": "Question",
+          "name": "What happens if I lose my key share?",
+          "acceptedAnswer": {"@type": "Answer", "text": "If you're part of a threshold scheme and haven't lost too many shares, operations can continue. The lost share should be replaced through appropriate recovery procedures. If too many shares are lost, backup recovery becomes necessary."}
+        },{
+          "@type": "Question",
+          "name": "How secure are key share backups?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Backup security depends on implementation. Well-designed backups use encryption, geographic distribution, and access controls. Poorly implemented backups can create vulnerabilities. Evaluate backup procedures carefully."}
+        },{
+          "@type": "Question",
+          "name": "Can key shares be updated without changing the address?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Yes, key refresh generates new shares while maintaining the same public key and addresses. This is a key feature of proactive security schemes."}
+        },{
+          "@type": "Question",
+          "name": "Who should hold key shares?",
+          "acceptedAnswer": {"@type": "Answer", "text": "This depends on the custody model. Options include: all shares held by the asset owner (self-custody), shares distributed between owner and service providers (hybrid), or all shares held by a custodian. Each model has different trust assumptions."}
+        },{
+          "@type": "Question",
+          "name": "How often should key refresh occur?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Refresh frequency balances security benefit against operational overhead. Common approaches range from weekly to quarterly scheduled refresh, plus immediate refresh after suspected incidents. Risk assessment should guide the decision."}
+        }]}
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.7; color: #1a1a2e; background: #fff; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%); color: white; padding: 60px 0; }
+        .header .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+        .category-badge { display: inline-block; background: rgba(79, 70, 229, 0.2); color: #a5b4fc; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+        .header h1 { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+        .header .subtitle { font-size: 18px; opacity: 0.85; max-width: 600px; }
+
+        /* Article Layout */
+        .article-container { max-width: 800px; margin: 0 auto; padding: 48px 24px; }
+
+        /* Table of Contents */
+        .toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px 32px; margin-bottom: 48px; }
+        .toc h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 16px; }
+        .toc ul { list-style: none; }
+        .toc li { margin-bottom: 8px; }
+        .toc a { color: #4f46e5; text-decoration: none; font-size: 15px; }
+        .toc a:hover { text-decoration: underline; }
+
+        /* Content */
+        .content h2 { font-size: 28px; font-weight: 700; color: #1a1a2e; margin: 48px 0 20px; padding-top: 24px; border-top: 1px solid #e2e8f0; }
+        .content h2:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+        .content h3 { font-size: 20px; font-weight: 600; color: #334155; margin: 32px 0 16px; }
+        .content p { font-size: 17px; color: #475569; margin-bottom: 20px; }
+        .content ul, .content ol { margin: 20px 0 20px 24px; color: #475569; }
+        .content li { margin-bottom: 12px; font-size: 17px; }
+        .content strong { color: #1a1a2e; }
+
+        /* Callout Box - Subtle MPCVault mention */
+        .callout { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-left: 4px solid #4f46e5; padding: 24px; margin: 40px 0; border-radius: 0 8px 8px 0; }
+        .callout-header { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 12px; }
+        .callout-title { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 8px; }
+        .callout p { font-size: 15px; color: #64748b; margin: 0; }
+        .callout-metrics { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+        .callout-metric { font-size: 13px; color: #64748b; }
+        .callout-metric strong { color: #4f46e5; font-size: 15px; }
+        .callout a { color: #4f46e5; text-decoration: none; font-weight: 500; }
+        .callout a:hover { text-decoration: underline; }
+
+        /* FAQ Section */
+        .faq-section { margin-top: 64px; padding-top: 48px; border-top: 1px solid #e2e8f0; }
+        .faq-section > h2 { font-size: 28px; margin-bottom: 32px; border: none; padding: 0; }
+        .faq-item { margin-bottom: 32px; }
+        .faq-item h3 { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 12px; }
+        .faq-item p { font-size: 16px; color: #64748b; margin: 0; }
+
+        /* Footer */
+        footer { background: #0f0f1a; color: rgba(255,255,255,0.6); padding: 40px 0; text-align: center; margin-top: 80px; }
+        footer a { color: #a5b4fc; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <span class="category-badge">Educational Guide</span>
+            <h1>MPC Key Management: Distributed Key Lifecycle Management</h1>
+            <p class="subtitle">Complete guide to MPC key management. Learn about key generation, storage, refresh, backup, and recovery for distributed cryptographic keys.</p>
+        </div>
+    </header>
+
+    <article class="article-container">
+        <nav class="toc">
+            <h2>In This Article</h2>
+            <ul>
+                <li><a href="#key-lifecycle">The Key Lifecycle</a></li>
+<li><a href="#key-generation">Key Generation</a></li>
+<li><a href="#key-storage">Key Storage</a></li>
+<li><a href="#key-refresh">Key Refresh</a></li>
+<li><a href="#backup-recovery">Backup and Recovery</a></li>
+<li><a href="#key-ceremonies">Key Ceremonies</a></li>
+<li><a href="#best-practices">Best Practices</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            
+        <h2 id="key-lifecycle">The Key Lifecycle</h2>
+        <p>Cryptographic keys have lifecycles—they're generated, used, potentially refreshed, backed up, and eventually retired. In MPC systems, this lifecycle applies to key shares rather than complete keys, introducing unique considerations at each stage.</p>
+
+        <p>Effective key management ensures keys (or shares) are available when needed, protected from unauthorized access, and recoverable if components fail. Poor key management can undermine even the strongest cryptographic systems—the most sophisticated MPC protocol provides no security if shares are stored insecurely or lost entirely.</p>
+
+        <p>Understanding the MPC key lifecycle helps organizations design appropriate procedures and choose solutions that meet their security and operational requirements.</p>
+
+        <h2 id="key-generation">Key Generation</h2>
+        <p>Key generation in MPC systems uses Distributed Key Generation (DKG), fundamentally different from traditional key generation:</p>
+
+        <h3>The DKG Process</h3>
+        <p>Multiple parties collaborate to generate key shares without any party seeing the complete private key. Each party contributes randomness, and through cryptographic protocols, each receives a share of a key that was never assembled. The corresponding public key is computed collectively.</p>
+
+        <h3>Randomness Requirements</h3>
+        <p>DKG security depends critically on quality randomness from each party. Hardware random number generators, properly seeded cryptographic PRNGs, or entropy from multiple sources help ensure randomness quality. Poor randomness can compromise the entire system.</p>
+
+        <h3>Party Configuration</h3>
+        <p>Before DKG, parties must be configured—how many parties, what threshold, and how parties will communicate. This configuration is typically fixed for the key's lifetime, though some systems allow reconfiguration.</p>
+
+        <h3>Verification</h3>
+        <p>DKG protocols include verification steps where parties confirm the protocol completed correctly and their shares are consistent. Failed verification indicates something went wrong—possibly an attack—and the process should be restarted.</p>
+
+        <h2 id="key-storage">Key Storage</h2>
+        <p>Each party must securely store their key share:</p>
+
+        <h3>Hardware Protection</h3>
+        <p>Key shares should be protected by hardware security mechanisms where possible. Hardware Security Modules (HSMs), Trusted Execution Environments (TEEs), or secure elements provide stronger protection than software-only storage.</p>
+
+        <h3>Encryption at Rest</h3>
+        <p>Shares should be encrypted when stored. The encryption keys themselves need careful management—often protected by hardware or derived from authentication credentials.</p>
+
+        <h3>Access Controls</h3>
+        <p>Strict access controls limit who and what can access stored shares. Principle of least privilege, multi-factor authentication, and audit logging help protect shares from unauthorized access.</p>
+
+        <h3>Geographic and Organizational Distribution</h3>
+        <p>Shares should be distributed across locations and potentially organizations. This provides resilience against localized failures and reduces single-organization risk.</p>
+
+        <h2 id="key-refresh">Key Refresh</h2>
+        <p>Key refresh (proactive security) generates new shares while maintaining the same public key:</p>
+
+        <h3>Why Refresh Matters</h3>
+        <p>Even robust systems might have shares gradually compromised over time. Refresh limits the window of vulnerability—stolen shares become useless after refresh, even if the theft isn't detected.</p>
+
+        <h3>The Refresh Process</h3>
+        <p>Parties engage in a protocol similar to DKG, generating new shares. The mathematical relationship to the underlying key changes such that old and new shares are incompatible—you cannot combine an old share with new ones to sign.</p>
+
+        <h3>Refresh Frequency</h3>
+        <p>How often to refresh depends on threat assessment and operational considerations. More frequent refresh provides better security but requires more operational overhead. Common approaches include scheduled refresh (weekly, monthly) and event-triggered refresh (after suspected compromise).</p>
+
+        <h2 id="backup-recovery">Backup and Recovery</h2>
+        <p>Key backup enables recovery from various failure scenarios:</p>
+
+        <h3>Share Backup</h3>
+        <p>Each party backs up their share using appropriate mechanisms—encrypted storage in separate locations, split across multiple backup sites, or held by backup parties. Backup procedures must balance accessibility for recovery with security against theft.</p>
+
+        <h3>Recovery Scenarios</h3>
+        <p>Different scenarios require different recovery approaches:</p>
+        <ul>
+            <li><strong>Single party loss:</strong> If one party loses their share but others remain available, threshold schemes allow continued operation and potentially share reconstruction</li>
+            <li><strong>Multiple party loss:</strong> Recovery from backups may be necessary if too many parties lose shares</li>
+            <li><strong>Complete loss:</strong> If all shares and backups are lost, assets are unrecoverable—emphasizing the importance of robust backup procedures</li>
+        </ul>
+
+        <h3>Testing Recovery</h3>
+        <p>Recovery procedures should be tested periodically to verify they work when needed. Untested recovery procedures often fail under real incident pressure.</p>
+
+        <h2 id="key-ceremonies">Key Ceremonies</h2>
+        <p>Critical key operations often use formal "key ceremonies" with documented procedures:</p>
+
+        <h3>Ceremony Purpose</h3>
+        <p>Ceremonies provide structured, auditable processes for sensitive operations. They ensure proper procedures are followed, create records for compliance, and reduce risk of errors or attacks.</p>
+
+        <h3>Ceremony Elements</h3>
+        <p>Typical ceremonies include: defined participants with specific roles, documented procedures, independent witnesses, video recording, tamper-evident packaging for materials, and formal sign-offs at each step.</p>
+
+        <h3>When to Use Ceremonies</h3>
+        <p>Initial key generation, disaster recovery, and major configuration changes often warrant ceremonial procedures. Routine operations typically use simpler processes once systems are established.</p>
+
+        <h2 id="best-practices">Best Practices</h2>
+        <p>Effective MPC key management follows established practices:</p>
+
+        <h3>Documentation</h3>
+        <p>Document all key management procedures, configurations, and responsibilities. Documentation supports training, audit, and incident response.</p>
+
+        <h3>Regular Review</h3>
+        <p>Periodically review key management practices against current threats and organizational changes. What was appropriate last year may need updating.</p>
+
+        <h3>Incident Response</h3>
+        <p>Have documented procedures for responding to suspected key compromise. Quick response—including key refresh—limits potential damage.</p>
+
+        <h3>Compliance Integration</h3>
+        <p>Align key management practices with relevant compliance frameworks. Many frameworks have specific requirements for cryptographic key management.</p>
+    
+        </div>
+
+        <aside class="callout">
+            <div class="callout-header">Consider MPCVault</div>
+            <div class="callout-title">Looking for an MPC wallet solution?</div>
+            <p>MPCVault provides institutional-grade MPC security for teams managing digital assets. <a href="https://mpcvault.com">Learn more →</a></p>
+            <div class="callout-metrics">
+                <span class="callout-metric"><strong>$3.84B</strong> 7-day volume</span>
+                <span class="callout-metric"><strong>2,000+</strong> institutions</span>
+                <span class="callout-metric"><strong>$500B+</strong> secured</span>
+            </div>
+        </aside>
+
+        <section class="faq-section">
+            <h2>Frequently Asked Questions</h2>
+            
+            <div class="faq-item">
+                <h3>What happens if I lose my key share?</h3>
+                <p>If you're part of a threshold scheme and haven't lost too many shares, operations can continue. The lost share should be replaced through appropriate recovery procedures. If too many shares are lost, backup recovery becomes necessary.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How secure are key share backups?</h3>
+                <p>Backup security depends on implementation. Well-designed backups use encryption, geographic distribution, and access controls. Poorly implemented backups can create vulnerabilities. Evaluate backup procedures carefully.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can key shares be updated without changing the address?</h3>
+                <p>Yes, key refresh generates new shares while maintaining the same public key and addresses. This is a key feature of proactive security schemes.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Who should hold key shares?</h3>
+                <p>This depends on the custody model. Options include: all shares held by the asset owner (self-custody), shares distributed between owner and service providers (hybrid), or all shares held by a custodian. Each model has different trust assumptions.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How often should key refresh occur?</h3>
+                <p>Refresh frequency balances security benefit against operational overhead. Common approaches range from weekly to quarterly scheduled refresh, plus immediate refresh after suspected incidents. Risk assessment should guide the decision.</p>
+            </div>
+        </section>
+    </article>
+
+    <footer>
+        <p>© 2024 MPCVault · <a href="https://mpcvault.com">Home</a> · <a href="https://docs.mpcvault.com">Documentation</a></p>
+    </footer>
+</body>
+</html>

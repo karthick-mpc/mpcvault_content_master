@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What is an MPC Vault? Understanding Crypto Vault Architecture | MPCVault</title>
+    <meta name="description" content="Learn about MPC vaults and how organizations use them to structure digital asset holdings. Understand vault architecture, access controls, and policy management.">
+    <meta name="keywords" content="mpc vault, crypto vault, digital asset vault, cryptocurrency vault, vault architecture">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://mpcvault.com/mpc-vault">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="What is an MPC Vault? Understanding Crypto Vault Architecture | MPCVault">
+    <meta property="og:description" content="Learn about MPC vaults and how organizations use them to structure digital asset holdings. Understand vault architecture, access controls, and policy management.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "Article", "headline": "What is an MPC Vault? Understanding Crypto Vault Architecture | MPCVault", "description": "Learn about MPC vaults and how organizations use them to structure digital asset holdings. Understand vault architecture, access controls, and policy management.", "publisher": {"@type": "Organization", "name": "MPCVault"}}
+    </script>
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{
+          "@type": "Question",
+          "name": "How many vaults should an organization have?",
+          "acceptedAnswer": {"@type": "Answer", "text": "There's no universal answer—it depends on organizational complexity, regulatory requirements, and operational needs. Many organizations start with 2-3 vaults (operations, reserves, specific projects) and add more as needs evolve. The key is that each vault should have a clear purpose and appropriate policies."}
+        },{
+          "@type": "Question",
+          "name": "Can vault policies be changed after creation?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Yes, most vault systems allow policy modifications by authorized administrators. However, policy changes typically require their own approval workflow and are logged for audit purposes. Some organizations implement change management procedures requiring review before policy modifications."}
+        },{
+          "@type": "Question",
+          "name": "What happens if all approvers are unavailable?",
+          "acceptedAnswer": {"@type": "Answer", "text": "This is why proper organizational planning is essential. Best practices include having sufficient approvers that unavailability of some doesn't halt operations, backup approval procedures for emergencies, and in some cases, time-delayed automatic approvals for critical situations."}
+        },{
+          "@type": "Question",
+          "name": "Can one person be in multiple vaults with different roles?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Yes, this is common. A CFO might be an approver in multiple vaults but have different approval thresholds in each. The vault system tracks which role a user has in each vault and enforces appropriate permissions."}
+        },{
+          "@type": "Question",
+          "name": "How do vault audit logs work?",
+          "acceptedAnswer": {"@type": "Answer", "text": "Vault systems typically log all actions with timestamps, user identification, and action details. These logs should be immutable and retained according to compliance requirements. Many systems support exporting logs for external analysis or integration with SIEM systems."}
+        }]}
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.7; color: #1a1a2e; background: #fff; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%); color: white; padding: 60px 0; }
+        .header .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+        .category-badge { display: inline-block; background: rgba(79, 70, 229, 0.2); color: #a5b4fc; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+        .header h1 { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+        .header .subtitle { font-size: 18px; opacity: 0.85; max-width: 600px; }
+
+        /* Article Layout */
+        .article-container { max-width: 800px; margin: 0 auto; padding: 48px 24px; }
+
+        /* Table of Contents */
+        .toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px 32px; margin-bottom: 48px; }
+        .toc h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 16px; }
+        .toc ul { list-style: none; }
+        .toc li { margin-bottom: 8px; }
+        .toc a { color: #4f46e5; text-decoration: none; font-size: 15px; }
+        .toc a:hover { text-decoration: underline; }
+
+        /* Content */
+        .content h2 { font-size: 28px; font-weight: 700; color: #1a1a2e; margin: 48px 0 20px; padding-top: 24px; border-top: 1px solid #e2e8f0; }
+        .content h2:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+        .content h3 { font-size: 20px; font-weight: 600; color: #334155; margin: 32px 0 16px; }
+        .content p { font-size: 17px; color: #475569; margin-bottom: 20px; }
+        .content ul, .content ol { margin: 20px 0 20px 24px; color: #475569; }
+        .content li { margin-bottom: 12px; font-size: 17px; }
+        .content strong { color: #1a1a2e; }
+
+        /* Callout Box - Subtle MPCVault mention */
+        .callout { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-left: 4px solid #4f46e5; padding: 24px; margin: 40px 0; border-radius: 0 8px 8px 0; }
+        .callout-header { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 12px; }
+        .callout-title { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 8px; }
+        .callout p { font-size: 15px; color: #64748b; margin: 0; }
+        .callout-metrics { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+        .callout-metric { font-size: 13px; color: #64748b; }
+        .callout-metric strong { color: #4f46e5; font-size: 15px; }
+        .callout a { color: #4f46e5; text-decoration: none; font-weight: 500; }
+        .callout a:hover { text-decoration: underline; }
+
+        /* FAQ Section */
+        .faq-section { margin-top: 64px; padding-top: 48px; border-top: 1px solid #e2e8f0; }
+        .faq-section > h2 { font-size: 28px; margin-bottom: 32px; border: none; padding: 0; }
+        .faq-item { margin-bottom: 32px; }
+        .faq-item h3 { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 12px; }
+        .faq-item p { font-size: 16px; color: #64748b; margin: 0; }
+
+        /* Footer */
+        footer { background: #0f0f1a; color: rgba(255,255,255,0.6); padding: 40px 0; text-align: center; margin-top: 80px; }
+        footer a { color: #a5b4fc; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <span class="category-badge">Educational Guide</span>
+            <h1>What is an MPC Vault? Understanding Crypto Vault Architecture</h1>
+            <p class="subtitle">Learn about MPC vaults and how organizations use them to structure digital asset holdings. Understand vault architecture, access controls, and policy management.</p>
+        </div>
+    </header>
+
+    <article class="article-container">
+        <nav class="toc">
+            <h2>In This Article</h2>
+            <ul>
+                <li><a href="#what-is-vault">What is a Crypto Vault?</a></li>
+<li><a href="#vault-vs-wallet">Vault vs Wallet: Key Differences</a></li>
+<li><a href="#vault-architecture">Vault Architecture Concepts</a></li>
+<li><a href="#access-controls">Access Controls and Permissions</a></li>
+<li><a href="#policy-management">Transaction Policy Management</a></li>
+<li><a href="#organizational-structures">Organizational Vault Structures</a></li>
+<li><a href="#best-practices">Vault Management Best Practices</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            
+        <h2 id="what-is-vault">What is a Crypto Vault?</h2>
+        <p>A cryptocurrency vault is an organizational construct for grouping blockchain addresses with shared access controls, policies, and management structures. While a wallet typically represents a single address or a set of addresses controlled by one entity, a vault adds layers of governance, approval workflows, and team management on top of the underlying cryptographic security.</p>
+
+        <p>The vault concept emerged from institutional needs that simple wallets couldn't address. When organizations manage digital assets, they need to define who can access which assets, what approvals are required for different transaction types, and how to maintain clear audit trails. Vaults provide the framework for implementing these organizational requirements.</p>
+
+        <p>In the context of MPC (Multi-Party Computation), vaults combine the distributed key security of MPC with sophisticated policy enforcement. The MPC layer ensures no single party can move assets unilaterally, while the vault layer adds business logic determining how multiple parties coordinate to approve transactions.</p>
+
+        <h2 id="vault-vs-wallet">Vault vs Wallet: Key Differences</h2>
+        <p>Understanding the distinction between vaults and wallets clarifies how organizations should structure their digital asset management:</p>
+
+        <h3>Scope and Purpose</h3>
+        <p>A wallet is fundamentally a keypair or set of keypairs—it holds the cryptographic credentials to sign transactions for specific addresses. A vault is an organizational container that may include multiple wallets, combined with the policies and access controls governing their use.</p>
+
+        <h3>Access Management</h3>
+        <p>Wallets typically have simple access models: you either have the private key or you don't. Vaults support granular access management with different roles, permissions, and approval requirements for different users and transaction types.</p>
+
+        <h3>Multi-User Coordination</h3>
+        <p>Traditional wallets are designed for single-user or simple multi-signature scenarios. Vaults are built for teams, with features like approval workflows, segregation of duties, and role-based access control that teams require.</p>
+
+        <h3>Audit and Compliance</h3>
+        <p>Wallets provide basic transaction history. Vaults typically offer comprehensive audit logging covering not just transactions but all administrative actions, policy changes, and access attempts—essential for compliance and governance.</p>
+
+        <h2 id="vault-architecture">Vault Architecture Concepts</h2>
+        <p>Modern vault architectures incorporate several key components:</p>
+
+        <h3>Key Management Layer</h3>
+        <p>The foundation of any vault is its key management system. In MPC vaults, this involves distributed key shares, secure key generation, and the protocols for coordinating signatures. This layer determines the cryptographic security of the vault.</p>
+
+        <h3>Policy Engine</h3>
+        <p>The policy engine evaluates transaction requests against configured rules before allowing signing to proceed. Policies can consider transaction amount, destination address, time of day, cumulative volume, and many other factors. This programmable logic layer is what transforms basic key management into sophisticated governance.</p>
+
+        <h3>Access Control System</h3>
+        <p>This layer manages who can perform what actions. It typically implements role-based access control (RBAC) where users are assigned roles, and roles have defined permissions. Some systems support more sophisticated attribute-based access control (ABAC) for fine-grained policies.</p>
+
+        <h3>Audit System</h3>
+        <p>Every action within the vault—transactions, approvals, policy changes, access attempts—should be logged immutably. This audit trail supports compliance requirements, incident investigation, and governance reporting.</p>
+
+        <h2 id="access-controls">Access Controls and Permissions</h2>
+        <p>Effective vault access control balances security with operational efficiency:</p>
+
+        <h3>Role Definition</h3>
+        <p>Common roles in vault systems include:</p>
+        <ul>
+            <li><strong>Administrators:</strong> Can modify vault configuration, policies, and user access</li>
+            <li><strong>Approvers:</strong> Can approve transactions but may not initiate them</li>
+            <li><strong>Operators:</strong> Can initiate transactions within defined limits</li>
+            <li><strong>Viewers:</strong> Can monitor vault activity but cannot take actions</li>
+        </ul>
+
+        <h3>Separation of Duties</h3>
+        <p>Best practices require separating roles that, if combined, would create excessive risk. For example, the person who initiates a transaction often shouldn't be able to provide the sole approval. This separation prevents individual actors from completing fraudulent transactions.</p>
+
+        <h3>Least Privilege Principle</h3>
+        <p>Users should have only the permissions necessary for their responsibilities. Overly broad permissions increase risk if credentials are compromised and complicate audit analysis.</p>
+
+        <h2 id="policy-management">Transaction Policy Management</h2>
+        <p>Transaction policies are rules that govern what transactions are allowed and what approvals they require:</p>
+
+        <h3>Threshold Policies</h3>
+        <p>The most common policy type sets approval thresholds based on transaction characteristics. Small transactions might require single approval, while large transactions require multiple senior approvers. Thresholds can be based on absolute amounts or percentages of vault holdings.</p>
+
+        <h3>Address Restrictions</h3>
+        <p>Policies can restrict transactions to whitelisted addresses, require additional approval for new addresses, or block transactions to known risky addresses. This prevents both mistakes and malicious transfers to unauthorized destinations.</p>
+
+        <h3>Velocity Controls</h3>
+        <p>Rate limiting based on time periods prevents rapid asset drain even if some credentials are compromised. Policies might limit total outflows per hour, day, or week, with exceptions requiring elevated approval.</p>
+
+        <h3>Time-Based Rules</h3>
+        <p>Some organizations restrict when transactions can be processed—for example, only during business hours or only when specific personnel are available. This provides additional protection against after-hours attacks.</p>
+
+        <h2 id="organizational-structures">Organizational Vault Structures</h2>
+        <p>Organizations typically structure vaults to match their operational needs:</p>
+
+        <h3>By Asset Purpose</h3>
+        <p>Many organizations create separate vaults for different asset purposes: operating funds for daily transactions, reserve funds for long-term holdings, and project-specific funds with dedicated budgets. Each vault has policies appropriate to its purpose.</p>
+
+        <h3>By Team or Department</h3>
+        <p>Different teams may need independent control over their assets. A treasury team's vault might have different policies and approvers than a trading team's vault, reflecting their different risk profiles and operational needs.</p>
+
+        <h3>By Risk Level</h3>
+        <p>Hot vaults for frequent transactions might have lower thresholds and faster approvals, while cold vaults for long-term storage have stricter controls and higher approval requirements. This mirrors traditional treasury management practices.</p>
+
+        <h2 id="best-practices">Vault Management Best Practices</h2>
+        <p>Effective vault management requires ongoing attention to several areas:</p>
+
+        <h3>Regular Access Reviews</h3>
+        <p>Periodically review who has access to each vault and whether their permissions remain appropriate. Remove access promptly when roles change or people leave the organization.</p>
+
+        <h3>Policy Testing</h3>
+        <p>Before relying on policies in production, test them thoroughly. Verify that policies enforce what you intend and don't have gaps that allow unintended transactions.</p>
+
+        <h3>Incident Response Planning</h3>
+        <p>Have documented procedures for responding to security incidents. Know how to lock down vaults, investigate suspicious activity, and recover from compromises.</p>
+
+        <h3>Backup and Recovery</h3>
+        <p>Understand how vault access would be restored if key personnel became unavailable. Test recovery procedures periodically to ensure they work when needed.</p>
+
+        <h3>Documentation</h3>
+        <p>Maintain clear documentation of vault structures, policies, and procedures. This supports onboarding, audit requirements, and operational continuity.</p>
+    
+        </div>
+
+        <aside class="callout">
+            <div class="callout-header">Consider MPCVault</div>
+            <div class="callout-title">Looking for an MPC wallet solution?</div>
+            <p>MPCVault provides institutional-grade MPC security for teams managing digital assets. <a href="https://mpcvault.com">Learn more →</a></p>
+            <div class="callout-metrics">
+                <span class="callout-metric"><strong>$3.84B</strong> 7-day volume</span>
+                <span class="callout-metric"><strong>2,000+</strong> institutions</span>
+                <span class="callout-metric"><strong>$500B+</strong> secured</span>
+            </div>
+        </aside>
+
+        <section class="faq-section">
+            <h2>Frequently Asked Questions</h2>
+            
+            <div class="faq-item">
+                <h3>How many vaults should an organization have?</h3>
+                <p>There's no universal answer—it depends on organizational complexity, regulatory requirements, and operational needs. Many organizations start with 2-3 vaults (operations, reserves, specific projects) and add more as needs evolve. The key is that each vault should have a clear purpose and appropriate policies.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can vault policies be changed after creation?</h3>
+                <p>Yes, most vault systems allow policy modifications by authorized administrators. However, policy changes typically require their own approval workflow and are logged for audit purposes. Some organizations implement change management procedures requiring review before policy modifications.</p>
+            </div>
+            <div class="faq-item">
+                <h3>What happens if all approvers are unavailable?</h3>
+                <p>This is why proper organizational planning is essential. Best practices include having sufficient approvers that unavailability of some doesn't halt operations, backup approval procedures for emergencies, and in some cases, time-delayed automatic approvals for critical situations.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can one person be in multiple vaults with different roles?</h3>
+                <p>Yes, this is common. A CFO might be an approver in multiple vaults but have different approval thresholds in each. The vault system tracks which role a user has in each vault and enforces appropriate permissions.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How do vault audit logs work?</h3>
+                <p>Vault systems typically log all actions with timestamps, user identification, and action details. These logs should be immutable and retained according to compliance requirements. Many systems support exporting logs for external analysis or integration with SIEM systems.</p>
+            </div>
+        </section>
+    </article>
+
+    <footer>
+        <p>© 2024 MPCVault · <a href="https://mpcvault.com">Home</a> · <a href="https://docs.mpcvault.com">Documentation</a></p>
+    </footer>
+</body>
+</html>
